@@ -1,0 +1,702 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>CS Prep — OOP · DBMS · Networks</title>
+<style>
+  :root{
+    --paper:#FAF6EE;
+    --paper-alt:#F1EADA;
+    --ink:#22201B;
+    --ink-soft:#5B564C;
+    --rule:#DED4BE;
+    --card:#FFFFFF;
+    --oop:#7A4FE0;
+    --oop-bg:#F1EBFC;
+    --dbms:#0E8E7D;
+    --dbms-bg:#E4F5F1;
+    --cn:#C2740A;
+    --cn-bg:#FBEEDB;
+    --code-bg:#22201B;
+    --code-ink:#F1EADA;
+    --shadow: 0 1px 2px rgba(34,32,27,0.06), 0 4px 14px rgba(34,32,27,0.05);
+    --radius: 14px;
+  }
+  [data-theme="dark"]{
+    --paper:#17161A;
+    --paper-alt:#1F1E23;
+    --ink:#EFEAE0;
+    --ink-soft:#A79E8C;
+    --rule:#332F35;
+    --card:#1F1E23;
+    --oop-bg:#2A2340;
+    --dbms-bg:#12332E;
+    --cn-bg:#332510;
+    --code-bg:#0D0C10;
+    --code-ink:#EFEAE0;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:76px;
+    transition:background .2s ease, color .2s ease;
+  }
+  code, .mono{
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  /* Header */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:var(--paper);
+    border-bottom:1px solid var(--rule);
+    padding:14px 18px 12px;
+  }
+  .header-row{display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:900px; margin:0 auto;}
+  .brand{display:flex; flex-direction:column; gap:2px;}
+  .brand .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:600;}
+  .brand h1{margin:0; font-size:20px; font-weight:800; letter-spacing:-.01em;}
+  .brand h1 .dot{color:var(--dbms);}
+  .icon-btn{
+    border:1px solid var(--rule); background:var(--card); color:var(--ink);
+    width:38px; height:38px; border-radius:10px; font-size:16px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .search-wrap{max-width:900px; margin:12px auto 0;}
+  #search{
+    width:100%; padding:11px 14px; border-radius:11px; border:1px solid var(--rule);
+    background:var(--paper-alt); color:var(--ink); font-size:15px; outline:none;
+  }
+  #search:focus{border-color:var(--dbms);}
+
+  .progress-strip{max-width:900px; margin:10px auto 0; display:flex; align-items:center; gap:10px; font-size:12px; color:var(--ink-soft);}
+  .progress-bar{flex:1; height:6px; border-radius:6px; background:var(--paper-alt); overflow:hidden;}
+  .progress-fill{height:100%; background:linear-gradient(90deg, var(--oop), var(--dbms), var(--cn)); width:0%; transition:width .3s ease;}
+
+  main{max-width:900px; margin:0 auto; padding:16px 16px 40px;}
+
+  /* Topic tabs (desktop inline, mobile bottom bar) */
+  .tabs{display:flex; gap:8px; margin:8px 0 18px; flex-wrap:wrap;}
+  .tab{
+    border:1px solid var(--rule); background:var(--card); color:var(--ink-soft);
+    padding:9px 14px; border-radius:999px; font-size:13.5px; font-weight:700; cursor:pointer;
+    display:flex; align-items:center; gap:7px;
+  }
+  .tab .count{font-weight:600; opacity:.65; font-size:12px;}
+  .tab .swatch{width:8px;height:8px;border-radius:50%;}
+  .tab[data-active="true"]{color:var(--ink); box-shadow:var(--shadow); border-color:transparent;}
+  .tab[data-topic="oop"][data-active="true"]{background:var(--oop-bg);}
+  .tab[data-topic="dbms"][data-active="true"]{background:var(--dbms-bg);}
+  .tab[data-topic="cn"][data-active="true"]{background:var(--cn-bg);}
+  .tab[data-topic="all"][data-active="true"]{background:var(--paper-alt);}
+
+  .section-label{
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700;
+    color:var(--ink-soft); margin:22px 2px 10px;
+  }
+
+  /* Card */
+  .card{
+    background:var(--card); border:1px solid var(--rule); border-radius:var(--radius);
+    margin-bottom:12px; overflow:hidden; box-shadow:var(--shadow);
+  }
+  .card-head{
+    display:flex; align-items:flex-start; gap:12px; padding:15px 16px; cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .qnum{
+    flex-shrink:0; width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:800; margin-top:1px;
+  }
+  .qnum.oop{background:var(--oop-bg); color:var(--oop);}
+  .qnum.dbms{background:var(--dbms-bg); color:var(--dbms);}
+  .qnum.cn{background:var(--cn-bg); color:var(--cn);}
+  .qtext{flex:1; font-size:15.5px; font-weight:700; line-height:1.4;}
+  .chev{flex-shrink:0; color:var(--ink-soft); font-size:13px; transition:transform .2s ease; margin-top:6px;}
+  .card[data-open="true"] .chev{transform:rotate(180deg);}
+  .check{
+    flex-shrink:0; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--rule);
+    margin-top:4px; display:flex; align-items:center; justify-content:center; font-size:12px; cursor:pointer; color:transparent;
+  }
+  .check[data-done="true"]{background:var(--dbms); border-color:var(--dbms); color:white;}
+
+  .card-body{max-height:0; overflow:hidden; transition:max-height .28s ease;}
+  .card-body-inner{padding:0 16px 18px 58px;}
+  .block{margin-bottom:12px;}
+  .block:last-child{margin-bottom:0;}
+  .block-label{font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:5px;}
+  .explain{font-size:14.5px; line-height:1.6; color:var(--ink);}
+  .analogy{
+    font-size:14px; line-height:1.55; color:var(--ink); background:var(--paper-alt);
+    border-left:3px solid var(--dbms); padding:10px 12px; border-radius:8px;
+  }
+  .example{
+    background:var(--code-bg); color:var(--code-ink); border-radius:10px; padding:12px 14px;
+    font-size:13px; line-height:1.6; white-space:pre-wrap; word-break:break-word;
+  }
+  .tip{font-size:13.5px; line-height:1.5; color:var(--ink-soft); font-style:italic;}
+
+  .empty{text-align:center; padding:50px 20px; color:var(--ink-soft);}
+  .empty .big{font-size:32px; margin-bottom:8px;}
+
+  /* Bottom nav (mobile) */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    background:var(--card); border-top:1px solid var(--rule);
+    display:flex; justify-content:space-around; padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .bn-btn{
+    display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none;
+    color:var(--ink-soft); font-size:10.5px; font-weight:700; padding:4px 10px; border-radius:10px; cursor:pointer;
+  }
+  .bn-dot{width:9px;height:9px;border-radius:50%;background:var(--rule);}
+  .bn-btn[data-active="true"]{color:var(--ink); background:var(--paper-alt);}
+  .bn-btn[data-active="true"] .bn-dot{background:currentColor;}
+
+  @media (min-width:640px){
+    .bottom-nav{display:none;}
+    body{padding-bottom:0;}
+  }
+  @media (max-width:639px){
+    .tabs{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="brand">
+      <span class="eyebrow">Interview Ready</span>
+      <h1>CS Fundamentals<span class="dot">.</span></h1>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Toggle dark mode">◐</button>
+  </div>
+  <div class="search-wrap">
+    <input id="search" type="text" placeholder="Search a question, e.g. 'index', 'inheritance', 'TCP'…" autocomplete="off">
+  </div>
+  <div class="progress-strip">
+    <span id="progressLabel">0 / 0 reviewed</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-topic="all" data-active="true">All <span class="count" id="count-all"></span></button>
+    <button class="tab" data-topic="oop" data-active="false"><span class="swatch" style="background:#7A4FE0"></span>OOP <span class="count" id="count-oop"></span></button>
+    <button class="tab" data-topic="dbms" data-active="false"><span class="swatch" style="background:#0E8E7D"></span>DBMS <span class="count" id="count-dbms"></span></button>
+    <button class="tab" data-topic="cn" data-active="false"><span class="swatch" style="background:#C2740A"></span>Networks <span class="count" id="count-cn"></span></button>
+  </div>
+
+  <div id="list"></div>
+  <div class="empty" id="emptyState" style="display:none;">
+    <div class="big">🔍</div>
+    <div>No questions match that search.</div>
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <button class="bn-btn" data-topic="all" data-active="true"><span class="bn-dot"></span>All</button>
+  <button class="bn-btn" data-topic="oop" data-active="false"><span class="bn-dot"></span>OOP</button>
+  <button class="bn-btn" data-topic="dbms" data-active="false"><span class="bn-dot"></span>DBMS</button>
+  <button class="bn-btn" data-topic="cn" data-active="false"><span class="bn-dot"></span>Network</button>
+</nav>
+
+<script>
+/* ============ DATA ============ */
+const DATA = {
+  oop: {label:"Object-Oriented Programming", short:"OOP", data:[
+    {q:"What are the four pillars of OOP?",
+     explain:"OOP is built on four ideas that work together to make code organized and reusable. Encapsulation means keeping an object's data and the code that touches it in one place, and hiding the messy details. Abstraction means showing only what someone needs to use a thing, not how it works inside. Inheritance means a new class can reuse and extend an existing class instead of starting from scratch. Polymorphism means different objects can respond to the same instruction in their own way.",
+     analogy:"Think of a car. You just turn the key and drive (abstraction) — you don't need to see the engine internals (encapsulation). A 'SportsCar' and a 'Truck' both extend 'Vehicle' (inheritance). Pressing the accelerator does something different in each (polymorphism).",
+     example:"class Animal {\n  makeSound() { return \"...\"; }\n}\nclass Dog extends Animal {          // Inheritance\n  makeSound() { return \"Woof\"; }    // Polymorphism (overriding)\n}\nclass Cat extends Animal {\n  makeSound() { return \"Meow\"; }\n}\n[new Dog(), new Cat()].forEach(a => console.log(a.makeSound()));\n// Same call, different behavior -> Woof, Meow"},
+
+    {q:"Difference between method overloading and overriding?",
+     explain:"Overloading is having two methods with the SAME name but DIFFERENT parameters, in the same class — the compiler picks the right one based on what you pass in, before the program even runs. Overriding is when a child class replaces a method it inherited from its parent, keeping the exact same name and parameters — Java/C++ decide which version to run only while the program is actually running.",
+     analogy:"Overloading is like a vending machine that has two buttons both labeled 'Snack' — one gives chips if you press it once, the other gives candy if you press it twice; it's decided by how you press, ahead of time. Overriding is like a franchise restaurant — every branch has a menu item called 'Special', but each branch cooks its own version when you order it.",
+     example:"// Overloading (compile-time)\nint add(int a, int b) { return a+b; }\ndouble add(double a, double b) { return a+b; }\n\n// Overriding (runtime)\nclass Shape { double area(){ return 0; } }\nclass Circle extends Shape {\n  double area(){ return 3.14 * r * r; } // replaces parent version\n}"},
+
+    {q:"Difference between abstract class and interface?",
+     explain:"Both let you define a contract that other classes must follow, but an abstract class can also hold real, working code and normal variables — and a class can only inherit from ONE abstract class. An interface traditionally only lists method names with no code inside — but a class can implement MANY interfaces. Use an abstract class when subclasses share common code; use an interface when unrelated classes just need to promise the same behavior.",
+     analogy:"An abstract class is like a half-finished recipe — some steps are already written for you, others are left blank for you to fill in. An interface is like a checklist of promises — 'you must be able to Fly()' — with zero instructions on how.",
+     example:"interface Flyable { void fly(); }\ninterface Swimmable { void swim(); }\n\nabstract class Bird {\n  void breathe() { System.out.println(\"inhale-exhale\"); } // shared code\n  abstract void makeSound(); // must be filled in\n}\n\nclass Duck extends Bird implements Flyable, Swimmable {\n  void makeSound(){ System.out.println(\"Quack\"); }\n  public void fly(){ /* ... */ }\n  public void swim(){ /* ... */ }\n}"},
+
+    {q:"What is polymorphism and how is it implemented internally?",
+     explain:"Polymorphism means 'many forms' — calling the same method name on different objects triggers different behavior automatically, based on the object's real type. Internally (in languages like C++/Java), every object secretly carries a pointer to a 'vtable' — a lookup table of function addresses for its actual class. When you call a method, the program checks this table at runtime and jumps to the correct version, instead of deciding at compile time.",
+     analogy:"Imagine every employee carries a badge that says which department's rulebook to follow. When you tell any employee 'process this request', they each look up their own badge and follow their department's specific procedure — even though you gave everyone the exact same instruction.",
+     example:"Shape s = new Circle();  // declared as Shape, but really a Circle\ns.area();                // Java looks up Circle's vtable at runtime\n                          // and runs Circle's area(), not Shape's"},
+
+    {q:"What is composition vs inheritance? Why 'favor composition over inheritance'?",
+     explain:"Inheritance builds an 'is-a' relationship (a Car IS A Vehicle). Composition builds a 'has-a' relationship (a Car HAS AN Engine, stored as a field). Composition is often safer because you can swap the Engine object at runtime, and a change inside Engine doesn't ripple up and break Car's contract. Deep inheritance chains, on the other hand, get fragile — a small change in a grandparent class can silently break every class beneath it.",
+     analogy:"Inheritance is being born into a family business — you're stuck with the whole family's baggage. Composition is hiring a contractor — you plug in the exact skill you need, and can swap contractors later without changing who you are.",
+     example:"// Composition: flexible\nclass Engine { start(){ /*...*/ } }\nclass Car {\n  constructor(engine) { this.engine = engine; } // has-a\n  drive() { this.engine.start(); }\n}\nconst tesla = new Car(new ElectricEngine()); // swap engine easily"},
+
+    {q:"Difference between a constructor and a destructor?",
+     explain:"A constructor runs automatically the moment an object is created — it's where you set starting values or grab resources (like opening a file). A destructor runs automatically when an object is about to be destroyed — it's where you clean up (closing that file, freeing memory). Languages with garbage collection (Java, Python, JS) rarely need explicit destructors because the memory is reclaimed for you.",
+     analogy:"A constructor is like checking into a hotel room — the key card gets activated and lights turn on. A destructor is like checking out — the room gets cleaned and the card deactivated.",
+     example:"class FileHandler {\n  FileHandler() { file = open(\"data.txt\"); }  // constructor\n  ~FileHandler() { file.close(); }             // destructor (C++)\n}"},
+
+    {q:"What is a virtual function? What is a pure virtual function?",
+     explain:"A virtual function is a method the parent class allows a child class to replace, and the program picks the child's version automatically at runtime. A pure virtual function goes a step further — the parent gives NO implementation at all, forcing every child class to write its own, which also makes the parent class impossible to create objects from directly (it becomes abstract).",
+     analogy:"A virtual function is a recipe with a default step that any branch chef is free to improve. A pure virtual function is a blank line in the recipe that says 'YOU must write this step, or the recipe doesn't work.'",
+     example:"class Shape {\npublic:\n  virtual double area() = 0; // pure virtual: no body, mandatory to override\n};\nclass Square : public Shape {\npublic:\n  double area() override { return side*side; }\n};"},
+
+    {q:"What is the diamond problem and how is it resolved?",
+     explain:"The diamond problem happens when a class inherits from two parent classes, and both of those parents inherit from the same grandparent — the compiler gets confused about which copy of the grandparent's data/methods to use. C++ fixes this with 'virtual inheritance', which forces only one shared copy of the grandparent to exist. Java sidesteps the whole issue by simply not allowing a class to inherit from two classes at once (only interfaces, which don't carry data).",
+     analogy:"Imagine you have two stepparents, and both of them happen to be children of the same grandparent. If someone asks 'what's your grandparent's house rule?', it's ambiguous which parent's copy of that rule you should follow — unless everyone agrees there's really just one grandparent, not two.",
+     example:"class A { public: int x; };\nclass B : virtual public A {};\nclass C : virtual public A {};\nclass D : public B, public C {}; // only ONE copy of A::x now, no ambiguity"},
+
+    {q:"What is SOLID?",
+     explain:"SOLID is five design guidelines for writing code that's easy to change without breaking things. Single Responsibility: a class should do one job. Open/Closed: you should be able to add new behavior without editing old, tested code. Liskov Substitution: a subclass should be usable anywhere its parent is expected, without surprises. Interface Segregation: don't force a class to implement methods it doesn't need — split big interfaces into small ones. Dependency Inversion: code should depend on general abstractions (interfaces), not on specific concrete classes.",
+     analogy:"Think of SOLID like rules for building with LEGO instead of glue: each brick does one job (S), you add new bricks instead of reshaping old ones (O), any brick of the right shape snaps in without surprises (L), you're not forced to carry unused connector studs (I), and you build around standard stud shapes, not one specific brick's exact mold (D).",
+     example:"// Dependency Inversion example\ninterface PaymentMethod { void pay(double amt); }\nclass CreditCard implements PaymentMethod { public void pay(double a){...} }\nclass Checkout {\n  PaymentMethod method; // depends on the interface, not CreditCard directly\n  Checkout(PaymentMethod m) { this.method = m; }\n}"},
+
+    {q:"Difference between deep copy and shallow copy?",
+     explain:"A shallow copy duplicates the outer object, but any nested objects inside it are still shared — changing a nested value in the copy also changes it in the original. A deep copy duplicates everything, all the way down, so the copy is 100% independent of the original.",
+     analogy:"A shallow copy is like photocopying a folder's cover page, but both folders still point to the same physical documents inside. A deep copy is like photocopying every single page too — now you have two totally separate folders.",
+     example:"const original = { name: \"Sam\", pet: { type: \"dog\" } };\nconst shallow = { ...original };\nshallow.pet.type = \"cat\";\nconsole.log(original.pet.type); // \"cat\" — shared! affected the original\n\nconst deep = JSON.parse(JSON.stringify(original));\ndeep.pet.type = \"fish\";\nconsole.log(original.pet.type); // still \"cat\" — untouched"},
+
+    {q:"What is method hiding vs method overriding?",
+     explain:"Overriding replaces a parent's method and uses dynamic dispatch — the actual object's type decides which version runs. Method hiding happens with static (or non-virtual) methods: the version that runs is decided by the TYPE OF THE VARIABLE you used to call it, not the real object — which can produce confusing results if you're not careful.",
+     analogy:"Overriding is like calling someone by role ('the manager') — whoever actually holds that role today answers. Hiding is like calling a specific desk phone — whoever's name is printed on that particular phone's directory entry answers, even if a different person is now sitting there.",
+     example:"class Parent { static void greet(){ System.out.println(\"Parent\"); } }\nclass Child extends Parent { static void greet(){ System.out.println(\"Child\"); } }\nParent p = new Child();\np.greet(); // prints \"Parent\" -- decided by the declared type, not real object"},
+
+    {q:"What is the 'is-a' vs 'has-a' relationship?",
+     explain:"'Is-a' describes inheritance — a Dog IS A Animal, so it can be treated as one. 'Has-a' describes composition or aggregation — a Car HAS AN Engine, but a Car is not a type of Engine. Mixing these up is a common design mistake, like making 'Wheel' inherit from 'Car' instead of just being a field inside it.",
+     analogy:"'Is-a': A smartphone is a type of phone. 'Has-a': A smartphone has a battery — but a smartphone is definitely not a type of battery.",
+     example:"class Vehicle {}\nclass Car extends Vehicle {}     // Car IS-A Vehicle\n\nclass Engine {}\nclass Car2 { Engine engine; }    // Car2 HAS-A Engine"},
+
+    {q:"What is encapsulation and why does it matter practically?",
+     explain:"Encapsulation means making an object's internal data private and only allowing changes through controlled methods (like getters/setters), instead of letting any outside code poke at it directly. This matters because it protects your data from being set to invalid states, and it lets you change how something works internally later without breaking code elsewhere that depends on it.",
+     analogy:"Think of a bank account. You can't reach into the vault and change your balance directly — you have to go through the teller (a method), who checks the transaction is valid first (e.g., you can't withdraw more than you have).",
+     example:"class BankAccount {\n  #balance = 0; // private field\n  deposit(amount) {\n    if (amount <= 0) throw new Error(\"Invalid amount\");\n    this.#balance += amount;\n  }\n  getBalance() { return this.#balance; }\n}"},
+
+    {q:"Difference between aggregation and composition?",
+     explain:"Both describe a 'has-a' relationship, but composition is a STRONG bond — the inner object cannot exist without the outer one (if the outer is destroyed, so is the inner). Aggregation is a WEAK bond — the inner object can exist perfectly fine on its own, independent of the outer object.",
+     analogy:"Composition: a House and its Rooms — destroy the house, the rooms are gone too. Aggregation: a University and its Students — if the university shuts down, the students still exist and can enroll elsewhere.",
+     example:"// Composition — Room can't exist without House\nclass House {\n  constructor() { this.rooms = [new Room(), new Room()]; }\n}\n\n// Aggregation — Student exists independently\nclass University {\n  constructor(students) { this.students = students; } // passed in from outside\n}"},
+
+    {q:"What is dynamic (late) binding vs static (early) binding?",
+     explain:"Static binding means the program decides exactly which function to call while it's being compiled — before it even runs (this happens with overloading and regular function calls). Dynamic binding means the program waits until it's actually running to decide, based on the real object's type — this is exactly what makes runtime polymorphism (overriding) possible.",
+     analogy:"Static binding is like a GPS giving directions based on the map printed before your trip. Dynamic binding is like a live GPS that checks current traffic in real time before telling you which way to turn.",
+     example:"Animal a = new Dog();\na.makeSound(); // dynamic binding: decided at RUNTIME based on real object (Dog)\n\nint x = add(2, 3); // static binding: compiler picks add(int,int) at COMPILE time"},
+
+    {q:"What is an abstract class used for if it can't be instantiated?",
+     explain:"You can't create an object directly from an abstract class — instead, it acts as a template. It defines shared fields and ready-made helper methods that subclasses inherit for free, while marking certain methods as 'abstract' so every subclass is forced to provide its own version. This gives you code reuse AND a guaranteed contract, which a plain interface alone can't fully offer.",
+     analogy:"Think of a job application template with some fields pre-filled (name format, date format) and other fields left blank that every applicant MUST fill in themselves (their own experience).",
+     example:"abstract class PaymentProcessor {\n  void logTransaction() { System.out.println(\"Logging...\"); } // shared\n  abstract void process(double amount); // each subclass must define this\n}\nclass PayPalProcessor extends PaymentProcessor {\n  void process(double amount) { /* PayPal-specific logic */ }\n}"},
+
+    {q:"What is operator overloading?",
+     explain:"Operator overloading lets you redefine what symbols like +, ==, or < do when used with your own custom types, so your objects can be combined or compared using natural, readable syntax instead of calling a named method every time. C++ and Python support this; Java does not.",
+     analogy:"Normally '+' only knows how to add numbers. Operator overloading teaches '+' a new trick — like knowing how to 'add' two Vector objects together, the same way you'd add two numbers.",
+     example:"class Vector:\n    def __init__(self, x, y): self.x, self.y = x, y\n    def __add__(self, other):          # overloads '+'\n        return Vector(self.x+other.x, self.y+other.y)\n\nv3 = Vector(1,2) + Vector(3,4)  # feels natural: v3.x == 4, v3.y == 6"},
+
+    {q:"What is the Liskov Substitution Principle (LSP) in practice?",
+     explain:"LSP says: if code works correctly with a parent class, it should keep working correctly if you swap in any of its subclasses instead — with no surprises or broken assumptions. A classic violation is making 'Square' extend 'Rectangle': a Rectangle normally lets you set width and height independently, but Square can't allow that without breaking its own rule (equal sides), so substituting a Square in place of a Rectangle can silently break code.",
+     analogy:"If a recipe says 'use any citrus fruit', substituting a lemon for an orange shouldn't ruin the dish. If substituting one 'citrus fruit' subtype suddenly makes the recipe taste completely wrong, that subtype is breaking LSP.",
+     example:"class Rectangle {\n  setWidth(w){ this.w = w; } setHeight(h){ this.h = h; }\n}\nclass Square extends Rectangle {\n  setWidth(w){ this.w = this.h = w; }  // breaks caller's expectations\n  setHeight(h){ this.w = this.h = h; } // width/height are no longer independent\n}"},
+
+    {q:"What is a friend function/class (C++) and why is it controversial?",
+     explain:"A 'friend' function or class is explicitly granted permission to access another class's private and protected members, even though it's not a member of that class itself. It's controversial because it punches a hole through encapsulation — the whole point of making data private was to control access, and friends bypass that control, so overusing them can make code harder to maintain.",
+     analogy:"It's like giving a trusted neighbor a spare key to your house — convenient for specific situations (watering plants while you're away), but if you hand out spare keys too freely, you've basically undone your own lock.",
+     example:"class Box {\n  friend void printWidth(Box b); // grants access\nprivate:\n  int width = 10;\n};\nvoid printWidth(Box b) { std::cout << b.width; } // allowed, despite being private"},
+
+    {q:"What design pattern ensures only one instance of a class exists?",
+     explain:"The Singleton pattern. It hides the constructor so outside code can't create new instances directly, and instead exposes one static method that creates the object the very first time it's requested, then returns that same cached object on every future call. It's commonly used for things like logging, configuration, or database connection pools where you want exactly one shared instance across the whole app.",
+     analogy:"It's like a company having exactly one CEO — anyone in the company who asks 'who's the CEO?' gets pointed to the same single person, not a new one created each time.",
+     example:"class Logger {\n  static #instance;\n  static getInstance() {\n    if (!Logger.#instance) Logger.#instance = new Logger();\n    return Logger.#instance; // always the same object\n  }\n}\nLogger.getInstance() === Logger.getInstance(); // true"}
+  ]},
+
+  dbms: {label:"Database Management Systems", short:"DBMS", data:[
+    {q:"What is normalization? Explain 1NF, 2NF, 3NF, BCNF.",
+     explain:"Normalization is the process of organizing a database's tables to remove duplicate data and avoid weird update problems (e.g., changing a customer's address in one row but forgetting another). Each 'normal form' fixes a specific kind of redundancy: 1NF requires every cell to hold a single, atomic value (no lists inside one cell). 2NF requires every non-key column to depend on the ENTIRE primary key, not just part of it. 3NF requires non-key columns to depend ONLY on the key, not on each other. BCNF is a stricter version of 3NF for edge cases with overlapping keys.",
+     analogy:"Imagine a messy spreadsheet where a customer's phone number is repeated on every single order row. Normalization is like splitting that into a separate 'Customers' table and just linking to it by ID — update the phone number once, and it's correct everywhere.",
+     example:"-- Before (violates 3NF): student, course, instructor, instructor_office\n-- instructor_office depends on instructor, NOT on the student+course key\n\n-- After normalizing into two tables:\nStudents_Courses(student_id, course_id)\nInstructors(course_id, instructor, instructor_office)"},
+
+    {q:"Difference between primary key, foreign key, and unique key?",
+     explain:"A primary key uniquely identifies each row in a table, can never be empty (NULL), and a table can only have one. A foreign key is a column that points to a primary key in ANOTHER table, linking the two tables together, and it's allowed to be NULL. A unique key also forces column values to be different across rows, but a table can have several unique keys, and (in most databases) it can allow one NULL value.",
+     analogy:"Primary key = your passport number (exactly one, never blank, uniquely identifies you). Foreign key = writing your friend's passport number on a form to reference them. Unique key = your email address — must be unique like a primary key, but you might have multiple 'unique' fields (email, phone number) on the same person.",
+     example:"CREATE TABLE Orders (\n  order_id INT PRIMARY KEY,        -- unique identifier for this table\n  customer_id INT REFERENCES Customers(id), -- foreign key, links to another table\n  tracking_code VARCHAR(20) UNIQUE -- must be unique, but isn't the PK\n);"},
+
+    {q:"What are ACID properties?",
+     explain:"ACID describes four guarantees a database transaction should have. Atomicity: a transaction either completes fully or not at all — no half-finished changes. Consistency: a transaction can only move the database from one valid state to another valid state (rules/constraints are never violated). Isolation: transactions running at the same time don't see each other's incomplete, in-progress changes. Durability: once a transaction is confirmed ('committed'), the change survives even a power outage or crash.",
+     analogy:"Think of transferring money between two bank accounts. Atomicity: either both the withdrawal AND deposit happen, or neither does — never just one. Consistency: the total money in the bank stays correct. Isolation: another person checking their balance mid-transfer doesn't see a weird half-updated number. Durability: once you get the 'transfer successful' message, it's permanently saved even if the bank's server crashes a second later.",
+     example:"BEGIN TRANSACTION;\nUPDATE accounts SET balance = balance - 100 WHERE id = 1; -- withdraw\nUPDATE accounts SET balance = balance + 100 WHERE id = 2; -- deposit\nCOMMIT; -- both succeed together, or ROLLBACK undoes both"},
+
+    {q:"Explain the different types of joins.",
+     explain:"Joins combine rows from two or more tables based on a related column. INNER JOIN keeps only rows that match in both tables. LEFT JOIN keeps every row from the left table, filling in NULLs where there's no match on the right. RIGHT JOIN does the same but keeps everything from the right table. FULL OUTER JOIN keeps everything from both sides, matched where possible. SELF JOIN joins a table to itself (useful for hierarchies like 'employee → manager'). CROSS JOIN pairs every row of one table with every row of the other (a full combination).",
+     analogy:"Imagine two guest lists: 'Invited' and 'Attended'. INNER JOIN shows only people who were invited AND showed up. LEFT JOIN shows everyone invited, marking a blank if they didn't attend. FULL OUTER JOIN shows everyone from both lists, even gatecrashers who attended without an invite.",
+     example:"SELECT customers.name, orders.total\nFROM customers\nLEFT JOIN orders ON customers.id = orders.customer_id;\n-- shows ALL customers, even ones with zero orders (orders.total = NULL)"},
+
+    {q:"What is indexing? What are its trade-offs?",
+     explain:"An index is an extra, organized structure (usually a B-Tree) built on one or more columns that lets the database find rows quickly, instead of scanning the entire table row by row. The trade-off: reads become much faster, but every INSERT/UPDATE/DELETE now also has to update the index, making writes slower, and the index itself takes up extra disk space.",
+     analogy:"It's exactly like the index at the back of a textbook. Looking up 'photosynthesis' in the index and jumping straight to page 214 is way faster than flipping through every page. But if the book's content changes, someone now has to go update that index page too.",
+     example:"-- Without an index: full scan of millions of rows\nSELECT * FROM users WHERE email = 'a@example.com'; -- slow\n\nCREATE INDEX idx_email ON users(email);\n-- Now the same query jumps almost directly to the matching row"},
+
+    {q:"Difference between clustered and non-clustered index?",
+     explain:"A clustered index actually controls the physical order in which rows are stored on disk — since data can only be physically sorted one way, a table can have just ONE clustered index (usually on the primary key). A non-clustered index is a separate lookup structure that stores pointers back to the real rows, so a table can have MANY of them.",
+     analogy:"A clustered index is like a phonebook where entries are physically printed in alphabetical order by last name — there's only one possible physical order. A non-clustered index is like a separate sticky-note list that says 'entries starting with a phone number ending in 4321 are on page 82' — you can make as many of these note lists as you want, sorted by whatever you like.",
+     example:"CREATE TABLE Employees (\n  id INT PRIMARY KEY,      -- often becomes the clustered index automatically\n  email VARCHAR(100)\n);\nCREATE INDEX idx_email ON Employees(email); -- a non-clustered index"},
+
+    {q:"What are transaction isolation levels?",
+     explain:"Isolation levels control how much one transaction can 'see' of another transaction that's still in progress, trading off consistency vs speed. Read Uncommitted: you might see another transaction's unsaved changes (a 'dirty read'). Read Committed: you only see committed data, but if you read the same row twice, it might have changed in between. Repeatable Read: reading the same row twice always gives the same result, but new rows might still appear ('phantom reads'). Serializable: the strictest — transactions behave as if they ran one after another, completely isolated.",
+     analogy:"Imagine watching a shared Google Doc. Read Uncommitted is like seeing someone's edits live as they type, even before they save. Read Committed is like only seeing text after they hit save. Repeatable Read is like taking a snapshot so the document doesn't visibly change for you while you're reading it. Serializable is like locking the whole document so no one else can even open it until you're done.",
+     example:"SET TRANSACTION ISOLATION LEVEL READ COMMITTED;\nBEGIN;\nSELECT balance FROM accounts WHERE id=1; -- won't see uncommitted changes from other transactions\nCOMMIT;"},
+
+    {q:"What is a deadlock in DBMS and how can it be prevented?",
+     explain:"A deadlock happens when Transaction A is waiting for a lock held by Transaction B, while Transaction B is waiting for a lock held by Transaction A — neither can ever proceed. It's prevented or resolved by: always acquiring locks in the same fixed order across transactions, setting a timeout so a stuck transaction gets cancelled automatically, or having the database periodically check for these 'waiting cycles' and force one transaction to roll back.",
+     analogy:"Two cars meet nose-to-nose in a narrow one-lane alley, and both refuse to reverse because they're each waiting for the other to move first. Neither will ever move unless someone (or some rule) forces one of them to back up.",
+     example:"-- Transaction A\nUPDATE accounts SET balance = balance - 50 WHERE id = 1; -- locks row 1\n-- ... then tries to update row 2, which B has locked\n\n-- Transaction B (running at the same time)\nUPDATE accounts SET balance = balance - 50 WHERE id = 2; -- locks row 2\n-- ... then tries to update row 1, which A has locked --> DEADLOCK"},
+
+    {q:"Difference between SQL and NoSQL databases?",
+     explain:"SQL (relational) databases store data in strict tables with predefined columns and relationships, and strongly guarantee ACID correctness — good when your data structure is stable and you need reliable, complex queries (e.g., banking systems). NoSQL databases are more flexible about structure (documents, key-value pairs, graphs) and are built to scale easily across many servers, often relaxing strict consistency for speed and flexibility — good for large-scale apps with rapidly changing or loosely structured data (e.g., a social media feed).",
+     analogy:"SQL is like a strict, pre-printed form — every field is fixed and every entry must follow the same structure. NoSQL is like a flexible notebook — each page (document) can have different fields depending on what you need to write down that day.",
+     example:"-- SQL: rigid schema\nCREATE TABLE users (id INT, name VARCHAR(50), age INT);\n\n// NoSQL (MongoDB): flexible schema\ndb.users.insertOne({ name: \"Sam\", age: 25, hobbies: [\"chess\"] });\ndb.users.insertOne({ name: \"Ana\" }); // different shape, totally fine"},
+
+    {q:"What is denormalization and when would you use it?",
+     explain:"Denormalization is the opposite of normalization — you deliberately add duplicate data back into tables to avoid expensive joins, making reads faster at the cost of slightly slower/more complex writes and more storage. It's typically used in read-heavy systems, like dashboards or analytics reports, where speed of reading matters more than avoiding redundancy.",
+     analogy:"Normally you'd look up a customer's name in a separate table every time you print a receipt (normalized). Denormalizing means printing the customer's name directly on every order record, so generating a receipt is instant — you just accept that if the customer changes their name, you'd need to update it in multiple places.",
+     example:"-- Normalized: requires a JOIN every time\nOrders(order_id, customer_id, total)\nCustomers(customer_id, name)\n\n-- Denormalized: customer name duplicated directly, no JOIN needed for reports\nOrders(order_id, customer_id, customer_name, total)"},
+
+    {q:"Explain the CAP theorem.",
+     explain:"In any distributed database (data spread across multiple machines), you can only fully guarantee 2 of these 3 things at the same time: Consistency (every node shows the exact same, latest data), Availability (every request gets some response, even if a node is down), and Partition Tolerance (the system keeps working even if machines can't talk to each other). Since network partitions WILL happen eventually in real systems, the real choice in practice is between prioritizing Consistency (CP) or Availability (AP) when a partition occurs.",
+     analogy:"Imagine two ATMs in different cities that sync balances over the internet. If the internet connection between them breaks (a partition), you have to choose: either let both ATMs keep working but risk showing slightly different balances (Availability), or make one ATM refuse withdrawals until it can confirm the true balance with the other (Consistency). You can't have perfectly synced balances AND both ATMs always working during the outage.",
+     example:"// CP system (e.g., traditional banking DB): during a network split,\n// nodes that can't confirm the latest data REFUSE requests -> consistent, but less available\n\n// AP system (e.g., DNS, many NoSQL DBs): during a split,\n// nodes keep answering with possibly-stale data -> available, but not perfectly consistent"},
+
+    {q:"What is a stored procedure vs a trigger?",
+     explain:"A stored procedure is a block of SQL code saved in the database that you explicitly call by name whenever you want it to run (like a reusable function). A trigger is code that runs automatically whenever a specific event happens on a table — like right before or after an INSERT, UPDATE, or DELETE — you never call it directly, the database fires it for you.",
+     analogy:"A stored procedure is like a recipe card you pull out and follow whenever you decide to cook. A trigger is like a smoke alarm — you don't manually turn it on, it automatically activates the moment a specific event (smoke) happens.",
+     example:"-- Stored procedure: called explicitly\nCALL UpdateInventory(productId, quantity);\n\n-- Trigger: fires automatically\nCREATE TRIGGER after_order_insert\nAFTER INSERT ON orders\nFOR EACH ROW\nUPDATE inventory SET stock = stock - NEW.quantity WHERE id = NEW.product_id;"},
+
+    {q:"Difference between DELETE, TRUNCATE, and DROP?",
+     explain:"DELETE removes specific rows one at a time (you can filter with WHERE), is logged, can be undone (rolled back), and triggers still fire. TRUNCATE quickly wipes ALL rows at once by deallocating data pages rather than deleting row-by-row — much faster, but usually can't be rolled back and doesn't fire triggers. DROP removes the entire table structure itself, not just the data — the table stops existing altogether.",
+     analogy:"DELETE is like erasing specific lines from a notebook page. TRUNCATE is like ripping out and throwing away the entire page, but keeping the notebook cover. DROP is like throwing away the entire notebook, cover and all.",
+     example:"DELETE FROM orders WHERE status = 'cancelled'; -- removes matching rows only\nTRUNCATE TABLE orders;                          -- wipes ALL rows instantly\nDROP TABLE orders;                               -- table itself no longer exists"},
+
+    {q:"What is a view in SQL?",
+     explain:"A view is a saved SQL query that behaves like a virtual table — it doesn't store its own data (unless it's a special 'materialized' view), it just re-runs the underlying query every time you use it. Views are useful for simplifying a complicated query you use often, hiding certain columns for security, or giving people access to only part of a table without exposing the whole thing.",
+     analogy:"A view is like a custom, saved search filter on a spreadsheet — it doesn't create a new spreadsheet, it just shows you a live, filtered look at the original data whenever you open it.",
+     example:"CREATE VIEW active_customers AS\nSELECT id, name, email FROM customers WHERE status = 'active';\n\n-- Now just query it like a regular table:\nSELECT * FROM active_customers;"},
+
+    {q:"Difference between UNION and UNION ALL?",
+     explain:"Both combine the results of two SELECT queries into one result set. UNION removes duplicate rows afterward, which takes extra processing time (it has to sort/compare everything). UNION ALL keeps every row, including duplicates, and skips that extra step — making it faster.",
+     analogy:"UNION is like merging two guest lists and crossing out repeated names. UNION ALL is like just stapling both lists together without checking for repeats.",
+     example:"SELECT city FROM customers\nUNION\nSELECT city FROM suppliers;      -- duplicate cities appear only once\n\nSELECT city FROM customers\nUNION ALL\nSELECT city FROM suppliers;      -- duplicate cities appear multiple times, faster"},
+
+    {q:"What is a composite key?",
+     explain:"A composite key is a primary key made up of TWO OR MORE columns combined — used when no single column is unique on its own, but the combination of a few columns is. It's common in 'join' or 'linking' tables that connect two other tables together.",
+     analogy:"Think of a movie theater seat. The seat number alone isn't unique (every row has a 'seat 5'), and the row letter alone isn't unique either. But 'Row + Seat number' together uniquely identifies exactly one seat in the whole theater.",
+     example:"CREATE TABLE Enrollments (\n  student_id INT,\n  course_id INT,\n  PRIMARY KEY (student_id, course_id) -- composite key: combo must be unique\n);"},
+
+    {q:"What is the N+1 query problem and how do you avoid it?",
+     explain:"This happens when your code fetches a list of N items with one query, then loops through them and runs ONE MORE query per item to get related data — resulting in N+1 total database calls instead of just 1 or 2. It's a common performance mistake. It's avoided by fetching the related data in a single batched query (e.g., using a JOIN, or an `IN (...)` clause) instead of querying inside a loop.",
+     analogy:"Imagine asking a librarian for a list of 50 books (1 trip), then walking back to the librarian's desk separately 50 more times to ask who wrote each individual book — instead of just asking once: 'give me the authors for all 50 books at the same time.'",
+     example:"// BAD: N+1 queries\nconst orders = await db.query(\"SELECT * FROM orders\"); // 1 query\nfor (const order of orders) {\n  order.customer = await db.query(\n    \"SELECT * FROM customers WHERE id = ?\", order.customer_id); // N queries!\n}\n\n// GOOD: 1 batched query using JOIN\nSELECT orders.*, customers.name\nFROM orders JOIN customers ON orders.customer_id = customers.id;"},
+
+    {q:"What is optimistic vs pessimistic locking?",
+     explain:"Pessimistic locking assumes conflicts WILL happen, so it locks a row the moment it's read, blocking anyone else from touching it until the transaction finishes — safe, but it can slow other users down. Optimistic locking assumes conflicts are RARE, so it doesn't lock anything upfront — instead, it checks (usually with a version number) at save time whether someone else changed the data in the meantime, and if so, rejects the save and asks you to retry.",
+     analogy:"Pessimistic locking is like grabbing the only pen in a room and physically holding onto it while you write, so no one else can even attempt to write. Optimistic locking is like everyone freely writing on their own copy of a shared document, but before saving, checking 'has this doc changed since I opened it?' — if yes, you're told to redo your edit on the latest version.",
+     example:"-- Optimistic locking with a version column\nUPDATE products\nSET stock = 5, version = version + 1\nWHERE id = 42 AND version = 3; -- fails/updates 0 rows if someone else already changed version"},
+
+    {q:"What is a foreign key constraint's ON DELETE CASCADE?",
+     explain:"Normally, if you try to delete a row that other rows depend on (via a foreign key), the database blocks you to prevent orphaned data. Adding ON DELETE CASCADE tells the database: 'if the parent row gets deleted, automatically delete all the dependent child rows too', so you don't have to manually clean them up yourself.",
+     analogy:"If you delete a folder on your computer, everything inside that folder gets deleted with it automatically — you don't have to go delete each file individually first.",
+     example:"CREATE TABLE Orders (\n  id INT PRIMARY KEY,\n  customer_id INT,\n  FOREIGN KEY (customer_id) REFERENCES Customers(id) ON DELETE CASCADE\n);\n-- Deleting a customer now automatically deletes all their orders too"},
+
+    {q:"What is a query execution plan / explain plan?",
+     explain:"It's a breakdown of exactly HOW the database engine intends to run your query — which indexes it'll use (if any), the order it joins tables in, which join algorithm it picks, and the estimated cost/rows involved at each step. You view it using EXPLAIN (or EXPLAIN ANALYZE to also see real runtime numbers), and it's the main tool for figuring out why a query is slow.",
+     analogy:"It's like asking a GPS to show you the exact turn-by-turn route it plans to take before you start driving, instead of just blindly following it — so you can spot if it's about to take a ridiculously long detour.",
+     example:"EXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 42;\n-- Output might show: \"Seq Scan on orders (cost=0..431 rows=10000)\"\n-- meaning: no index used, full table scan -> a sign you should add an index"},
+
+    {q:"What is sharding vs replication?",
+     explain:"Sharding splits your data horizontally — different rows live on different database servers (e.g., users A-M on server 1, N-Z on server 2) — which scales up how much data and write traffic you can handle. Replication copies the SAME full data onto multiple servers (a primary that handles writes, and replicas that mostly handle reads) — which improves read speed and gives you backups if one server fails, but doesn't increase total storage capacity.",
+     analogy:"Sharding is like splitting one giant filing cabinet into several smaller cabinets, each holding a different range of files, spread across different rooms. Replication is like photocopying the entire filing cabinet and placing identical copies in multiple rooms, so more people can browse it at once.",
+     example:"-- Sharding: different servers hold different data\nShard 1: users with id 1-1,000,000\nShard 2: users with id 1,000,001-2,000,000\n\n-- Replication: same data, multiple copies\nPrimary DB (handles writes) --> Replica 1, Replica 2 (handle reads)"},
+
+    {q:"Difference between HAVING and WHERE?",
+     explain:"WHERE filters individual rows BEFORE any grouping/aggregation happens, and it can't reference aggregate functions like COUNT() or SUM(). HAVING filters AFTER grouping, working on the aggregated groups themselves, so it CAN use functions like COUNT() or SUM() in its condition.",
+     analogy:"WHERE is like filtering out individual students before forming project teams (e.g., 'only students who passed the prerequisite'). HAVING is like filtering out entire TEAMS after they're formed, based on a team-level stat (e.g., 'only teams with more than 3 members').",
+     example:"SELECT department, COUNT(*) AS emp_count\nFROM employees\nWHERE salary > 30000          -- filters rows first\nGROUP BY department\nHAVING COUNT(*) > 5;          -- then filters the grouped results"}
+  ]},
+
+  cn: {label:"Computer Networks", short:"Networks", data:[
+    {q:"Explain the OSI model layers.",
+     explain:"The OSI model splits network communication into 7 layers, each handling a different responsibility, stacked on top of each other. From bottom to top: Physical (sends raw electrical/light/radio signals), Data Link (organizes bits into frames, handles local addressing via MAC), Network (routes data between different networks using IP addresses), Transport (ensures reliable/ordered delivery end-to-end, e.g., TCP), Session (manages a conversation between two apps), Presentation (formats/encrypts/compresses data), Application (the protocols apps actually use, like HTTP).",
+     analogy:"Think of mailing a letter: the Application layer is you writing the letter's content, Presentation is translating it into a language the recipient understands, Transport is making sure it arrives complete and in order (like a tracked courier), Network is the postal routing between cities, Data Link is the local delivery truck's handling, and Physical is the literal road the truck drives on.",
+     example:"You open a website (Application: HTTP)\n -> data gets packaged reliably (Transport: TCP)\n -> routed across the internet (Network: IP)\n -> sent over your local WiFi (Data Link: MAC/Ethernet)\n -> as radio waves through the air (Physical)"},
+
+    {q:"Difference between TCP and UDP?",
+     explain:"TCP is 'connection-oriented' — it first sets up a connection, guarantees every packet arrives, arrives in the right order, and resends anything lost, but this all adds overhead and delay. UDP is 'connectionless' — it just fires packets off with no guarantee they'll arrive, no ordering, and no handshake, but it's much faster with lower overhead, which is worth it when speed matters more than perfection.",
+     analogy:"TCP is like sending a registered letter — you get confirmation it arrived, and if it's lost, it gets resent. UDP is like shouting a message across a room — fast and simple, but if someone doesn't hear it, no one resends it automatically.",
+     example:"// TCP use case: loading a webpage — every byte must arrive correctly\nfetch('https://example.com'); // uses TCP under the hood\n\n// UDP use case: live video call — a dropped frame is fine, waiting for a resend isn't\n// (WebRTC media streams often use UDP)"},
+
+    {q:"Explain the TCP three-way handshake.",
+     explain:"Before any data is sent, TCP does a quick 3-step exchange to make sure both sides are ready and to agree on starting sequence numbers. Step 1: the client sends a SYN ('let's start, here's my starting number'). Step 2: the server replies with SYN-ACK ('got it, here's my starting number too, and I acknowledge yours'). Step 3: the client replies with ACK ('acknowledged, let's go'). After this, the actual data transfer begins.",
+     analogy:"It's like a phone call: you dial and say 'Hello, can you hear me?' (SYN), they respond 'Yes I can hear you, can you hear me?' (SYN-ACK), you confirm 'Yes I can hear you too!' (ACK) — only then does the actual conversation start.",
+     example:"Client -----------SYN----------->  Server\nClient <--------SYN-ACK-----------  Server\nClient -----------ACK----------->  Server\n[connection established, now data flows]"},
+
+    {q:"What happens when you type a URL into a browser?",
+     explain:"Step by step: (1) the browser checks if it already knows the site's IP address (cache); if not, it does a DNS lookup to convert the domain name into an IP address. (2) It opens a TCP connection to that server (plus a TLS handshake if it's HTTPS, to set up encryption). (3) The browser sends an HTTP request asking for the page. (4) The server processes it and sends back an HTTP response containing the HTML. (5) The browser reads the HTML and fetches any additional files it needs (CSS, JS, images), then renders the final page on screen.",
+     analogy:"It's like calling a restaurant: you look up their phone number (DNS), call and connect (TCP handshake), order your food (HTTP request), they prepare and deliver it (HTTP response), and then you unpack the delivery bag which might have several separate containers (additional resources like images/CSS).",
+     example:"1. DNS: google.com -> 142.250.premises.ip\n2. TCP handshake + TLS handshake (for https://)\n3. GET / HTTP/1.1  (browser's request)\n4. HTTP/1.1 200 OK  <html>...</html>  (server's response)\n5. Browser fetches style.css, logo.png, script.js, then renders the page"},
+
+    {q:"What is DNS and how does resolution work?",
+     explain:"DNS (Domain Name System) is essentially the internet's phonebook — it converts human-friendly names like 'google.com' into the numeric IP address computers actually use to connect. Resolution process: your browser first checks its local cache; if not found, it asks a 'recursive resolver' (often run by your ISP), which asks a root server, then a TLD server (like the one responsible for '.com'), then finally the domain's own authoritative server — which returns the actual IP address, getting cached along the way for next time.",
+     analogy:"It's like asking a series of increasingly specific directories to find someone's phone number: first you check your own contacts (cache), then you ask a general operator (recursive resolver), who asks a country-wide directory (root server), then a city directory (TLD server), then finally the exact building's front desk (authoritative server) who has the actual number.",
+     example:"You type: openai.com\n-> Cache miss -> Recursive Resolver\n-> Root Server: \"ask the .com TLD server\"\n-> .com TLD Server: \"ask openai.com's authoritative server\"\n-> Authoritative Server: \"the IP is 104.18.x.x\"\n-> Browser connects to 104.18.x.x"},
+
+    {q:"Difference between HTTP and HTTPS?",
+     explain:"HTTPS is just HTTP with an added layer of encryption (TLS/SSL) wrapped around it. Plain HTTP sends data as readable plaintext — anyone intercepting the traffic (e.g., on public WiFi) can read it. HTTPS encrypts the data so it's unreadable to eavesdroppers, and it also verifies the server's identity using a certificate, so you know you're really talking to the real website and not an imposter.",
+     analogy:"HTTP is like sending a postcard — anyone who handles it along the way can read what's written. HTTPS is like sending a sealed, locked box — only the intended recipient (who has the key) can open and read the contents, and the box also has a wax seal proving who it's really from.",
+     example:"http://example.com/login  -- password sent in plain text, visible to snoopers\nhttps://example.com/login -- password encrypted via TLS before sending"},
+
+    {q:"Explain the difference between a router, switch, and hub.",
+     explain:"A hub is the simplest and dumbest — it just blasts every incoming signal out to ALL connected devices, with zero intelligence, causing a lot of unnecessary traffic. A switch is smarter — it learns which device is on which port (using MAC addresses) and only sends data directly to the intended recipient. A router is the smartest — it connects entirely DIFFERENT networks together (like your home network to the internet) and decides the best path for data using IP addresses.",
+     analogy:"A hub is like shouting an announcement to an entire office so everyone hears it, even if it's meant for one person. A switch is like a receptionist who knows exactly which desk to deliver a message to. A router is like the mailroom that decides how to route mail between different office buildings entirely.",
+     example:"Hub:    Signal in -> broadcast to ALL ports (wasteful)\nSwitch: Signal in -> sent ONLY to the port with matching MAC address\nRouter: Data in -> decides which NETWORK (via IP) to forward it toward"},
+
+    {q:"What is NAT (Network Address Translation)?",
+     explain:"NAT lets many devices on a private network (like your home WiFi) share ONE public IP address when talking to the internet. Your router keeps a table mapping each internal device's private IP+port to the shared public IP+port, and translates traffic back and forth — this saves the limited supply of public IPv4 addresses and adds a layer of privacy since outside devices can't see your internal network directly.",
+     analogy:"It's like an office building with one main street address but many employees inside. Outgoing mail all appears to come from 'Suite 100, Main St', but the mailroom (NAT) knows to route any replies to the correct individual employee's desk inside.",
+     example:"Your laptop (private IP 192.168.1.5) sends a request\n-> Router translates it to the public IP 203.0.113.10\n-> Website sees only 203.0.113.10, not your private IP\n-> Router routes the reply back to 192.168.1.5 internally"},
+
+    {q:"Difference between a stateful and stateless protocol?",
+     explain:"A stateless protocol treats every single request as brand new, with no memory of anything that happened before — the server doesn't know if you're the same person who made a request 2 seconds ago (HTTP works this way by default). A stateful protocol remembers context across multiple requests/interactions, keeping track of an ongoing session (like FTP, which maintains a continuous connection).",
+     analogy:"A stateless interaction is like ordering at a fast food counter each time as if you've never been there before — you have to re-explain your entire order every visit. A stateful interaction is like a hotel concierge who remembers you checked in yesterday and already knows your room number and preferences.",
+     example:"// HTTP is stateless by default -- each request is independent\nGET /profile  (server doesn't inherently know who you are)\n\n// Workaround: cookies/sessions simulate state on top of HTTP\nGET /profile\nCookie: session_id=abc123  // now the server can look up who you are"},
+
+    {q:"What are HTTP status code categories?",
+     explain:"Status codes tell you what happened with an HTTP request, grouped by their first digit. 1xx = informational, request received and being processed. 2xx = success, everything worked (200 OK is the most common). 3xx = redirection, you need to look elsewhere for the resource. 4xx = client error, something's wrong with the request YOU sent (like 404 Not Found, or 401 Unauthorized). 5xx = server error, something broke on the SERVER's side while handling a valid request.",
+     analogy:"Think of it like a delivery status: 2xx is 'delivered successfully', 3xx is 'the package was forwarded to a new address', 4xx is 'you wrote the address wrong' (your fault), and 5xx is 'our delivery truck broke down' (their fault, not yours).",
+     example:"200 OK              -- request succeeded\n201 Created         -- new resource created successfully\n301 Moved Permanently -- resource has a new URL now\n404 Not Found       -- you asked for something that doesn't exist\n500 Internal Server Error -- server crashed while handling your valid request"},
+
+    {q:"What is a subnet mask and CIDR notation?",
+     explain:"A subnet mask splits an IP address into two parts: the 'network' portion (identifying which network you're on) and the 'host' portion (identifying your specific device within that network). CIDR notation (like /24) is a shorthand way of writing how many bits are used for the network portion, letting you flexibly carve up IP ranges into smaller or larger subnets instead of using rigid, old-fashioned address classes.",
+     analogy:"Think of an IP address like a full mailing address: 'City, Street, House Number'. The subnet mask decides where the 'City+Street' part ends and the 'House Number' part begins — so devices know which addresses are 'local neighbors' versus which need to be routed elsewhere.",
+     example:"IP: 192.168.1.15\nSubnet mask: 255.255.255.0  (same as /24)\n-> Network portion: 192.168.1.0\n-> Host portion: .15 (this specific device)\n-> Any device from 192.168.1.1 to 192.168.1.254 is on the SAME local network"},
+
+    {q:"Difference between symmetric and asymmetric encryption (as used in TLS)?",
+     explain:"Symmetric encryption uses ONE shared key to both lock (encrypt) and unlock (decrypt) data — it's fast, but both sides need to somehow already share that same secret key safely. Asymmetric encryption uses a MATCHED PAIR of keys — a public key (safe to share with anyone) that encrypts data, and a private key (kept secret) that's the only thing that can decrypt it — it's slower, but solves the problem of safely sharing a secret over an insecure connection. TLS (used in HTTPS) cleverly uses asymmetric encryption just to safely exchange a temporary symmetric key, then switches to fast symmetric encryption for the actual data.",
+     analogy:"Symmetric encryption is like a single physical key that both locks and unlocks a shared mailbox — but you first need a safe way to hand that key to your friend. Asymmetric encryption is like a mailbox with a slot anyone can drop mail into (public key) but only you have the key to open it and read the mail (private key).",
+     example:"1. Browser gets server's PUBLIC key from its certificate\n2. Browser generates a random symmetric session key,\n   encrypts it with the server's public key, and sends it\n3. Only the server's PRIVATE key can decrypt that session key\n4. Both sides now use the fast symmetric key for the rest of the session"},
+
+    {q:"What is a load balancer and what are common algorithms?",
+     explain:"A load balancer sits in front of multiple backend servers and spreads incoming traffic across them, so no single server gets overwhelmed, and so the app keeps working even if one server goes down. Common strategies: Round Robin (send requests to each server in a repeating rotation), Least Connections (send to whichever server currently has the fewest active requests), IP Hash (always route a given client to the same server, based on their IP), and Weighted Round Robin (give more powerful servers a bigger share of traffic).",
+     analogy:"It's like a host at a busy restaurant seating incoming customers — instead of everyone crowding into the first open table (one overloaded server), the host spreads people evenly across all available tables (Round Robin), or sends them to whichever table's waiter is currently least busy (Least Connections).",
+     example:"Requests: 1, 2, 3, 4, 5, 6...\nServers: A, B, C\n\nRound Robin: 1->A, 2->B, 3->C, 4->A, 5->B, 6->C ...\nLeast Connections: always send to whichever of A/B/C has fewest active requests right now"},
+
+    {q:"Difference between a forward proxy and a reverse proxy?",
+     explain:"A forward proxy sits in front of CLIENTS — it forwards their requests out to the internet on their behalf, hiding who the client is from the destination server. It's often used for anonymity, bypassing content restrictions, or company-wide content filtering. A reverse proxy sits in front of SERVERS — it receives client requests and forwards them to the appropriate backend server, hiding the backend infrastructure from the client. It's used for load balancing, SSL handling, and caching.",
+     analogy:"A forward proxy is like a personal assistant who makes all your outgoing phone calls for you, so the person you're calling only ever sees the assistant's number, not yours. A reverse proxy is like a company's front receptionist who takes every incoming call and routes it to the correct internal department, so outside callers never dial an employee's direct line.",
+     example:"Forward proxy: You (client) -> Proxy -> Internet\n  (websites see the proxy's IP, not yours)\n\nReverse proxy: Internet -> Proxy -> Backend Server A/B/C\n  (clients only ever see the proxy's address, never the real backend servers)"},
+
+    {q:"Difference between IPv4 and IPv6?",
+     explain:"IPv4 uses 32-bit addresses (like 192.168.1.1), giving about 4.3 billion possible addresses — which the world has essentially run out of. IPv6 uses much longer 128-bit addresses (like 2001:0db8::1), providing an astronomically larger address space, plus improvements like simpler headers, built-in auto-configuration, and no real need for NAT since there are enough addresses for every device to have its own public one.",
+     analogy:"IPv4 is like an old phone numbering system that's run out of new numbers to assign as more and more people join. IPv6 is like switching to a vastly longer numbering system so literally every device on Earth (and then some) can have its own unique number, no sharing required.",
+     example:"IPv4: 192.168.1.1                              (32-bit, ~4.3 billion addresses)\nIPv6: 2001:0db8:85a3:0000:0000:8a2e:0370:7334  (128-bit, practically unlimited)"},
+
+    {q:"Difference between a socket and a port?",
+     explain:"A port is just a number (0–65535) that identifies a specific service or process running on a device — like an apartment number. A socket is the FULL combination of an IP address + a port + a protocol (TCP or UDP) — it represents one specific endpoint of an actual communication link between two programs.",
+     analogy:"If an IP address is a building's street address, a port is the apartment number within that building. A socket is the complete, specific mailbox — 'this exact address, this exact apartment, using this exact type of delivery service' — that a conversation actually flows through.",
+     example:"IP address: 192.168.1.10\nPort: 443 (HTTPS)\nSocket: 192.168.1.10:443 (TCP) -- a specific, active connection endpoint"},
+
+    {q:"Explain TCP flow control and congestion control.",
+     explain:"Flow control protects the RECEIVER from being overwhelmed — the receiver tells the sender (via a 'window size') exactly how much data it can currently handle, so a fast sender doesn't flood a slower receiver. Congestion control protects the NETWORK itself from being overwhelmed — the sender starts sending slowly, gradually increases speed, and backs off sharply if it detects packet loss (a sign of network congestion), to avoid making things worse for everyone sharing that network.",
+     analogy:"Flow control is like a barista telling customers 'I can only make 3 drinks at a time, please don't order more until I catch up' — protecting the barista specifically. Congestion control is like everyone on a crowded highway naturally slowing down when they see brake lights ahead — protecting the whole road from gridlock, not just one driver.",
+     example:"Flow control: Receiver says \"window size = 4KB\" -> sender sends at most 4KB before waiting for acknowledgment\n\nCongestion control: Sender starts small (slow start), doubles its rate until\npacket loss is detected, then cuts its rate sharply and grows more cautiously again"},
+
+    {q:"What is ARP (Address Resolution Protocol)?",
+     explain:"ARP figures out the physical MAC address of a device on your local network, when you only know its IP address. It works by broadcasting a message to everyone on the local network asking 'who has this IP address?', and the device that owns it replies directly with its MAC address. This is needed because Ethernet/WiFi hardware actually delivers data using MAC addresses, not IP addresses.",
+     analogy:"It's like shouting into a crowded room 'who's apartment 4B?!' and the actual resident of 4B raising their hand and saying 'that's me, here's my name' — now you know exactly who to hand the package to directly.",
+     example:"Device wants to send data to 192.168.1.20 but only knows the IP\n-> Broadcasts: \"Who has 192.168.1.20? Tell 192.168.1.5\"\n-> Device at .20 replies: \"192.168.1.20 is at MAC AA:BB:CC:DD:EE:FF\"\n-> Now data can be sent directly using that MAC address"},
+
+    {q:"Difference between unicast, multicast, and broadcast?",
+     explain:"Unicast sends data from one sender to exactly one specific receiver — like a private message. Multicast sends data from one sender to a specific GROUP of interested receivers who've opted in — like a group chat. Broadcast sends data from one sender to literally EVERY device on the local network, whether they want it or not — like an intercom announcement.",
+     analogy:"Unicast is a phone call to one friend. Multicast is a group video call with only the people you invited who joined. Broadcast is a building-wide fire alarm — everyone in the building hears it whether they wanted to or not.",
+     example:"Unicast:   Server -> one specific client (e.g., loading your personal inbox)\nMulticast: Server -> a subscribed group (e.g., a live-streamed conference to subscribers)\nBroadcast: Server -> every device on the local network (e.g., DHCP requests for an IP address)"},
+
+    {q:"What are WebSockets and how do they differ from HTTP polling?",
+     explain:"A WebSocket opens ONE long-lived connection between client and server that stays open, allowing both sides to send data to each other at any time, instantly, without repeatedly asking. HTTP polling, by contrast, means the client repeatedly sends brand new HTTP requests every few seconds just to check 'anything new?' — which wastes bandwidth and adds delay. Long polling is a middle-ground improvement, but a real WebSocket connection is still more efficient for true real-time communication (like chat apps or live notifications).",
+     analogy:"HTTP polling is like calling a friend every 5 minutes just to ask 'do you have any news for me?' — mostly wasted calls. A WebSocket is like staying on an open phone line with them, so they can just tell you the moment something happens, with zero delay and no repeated dialing.",
+     example:"// Polling: repeated requests\nsetInterval(() => fetch('/check-new-messages'), 5000); // wasteful, delayed\n\n// WebSocket: one persistent connection\nconst socket = new WebSocket('wss://example.com/chat');\nsocket.onmessage = (event) => console.log('New message:', event.data); // instant"},
+
+    {q:"What is a firewall and how does it work?",
+     explain:"A firewall inspects incoming and outgoing network traffic and blocks or allows it based on a set of security rules (like allowed IP addresses, ports, or protocols), acting as a protective barrier between a trusted internal network and the untrusted outside internet. Simple firewalls just filter based on packet headers (source/destination/port); more advanced 'stateful' firewalls track the state of ongoing connections; and 'application-layer' firewalls can inspect the actual content of traffic for threats.",
+     analogy:"It's like a security guard at a building entrance with a strict rulebook — checking everyone's ID and purpose of visit against a list, letting approved visitors through and turning away anyone who doesn't match the allowed criteria.",
+     example:"Firewall rule examples:\nALLOW inbound traffic on port 443 (HTTPS) from anywhere\nALLOW inbound traffic on port 22 (SSH) only from office IP range\nDENY all other inbound traffic by default"},
+
+    {q:"What is the purpose of the TTL (Time to Live) field in IP packets?",
+     explain:"TTL is a counter in every IP packet that limits how many routers ('hops') it's allowed to pass through before being thrown away. Every time a router forwards the packet, it decreases the TTL by 1; if TTL ever hits 0, the router drops the packet and sends back a small error message, instead of letting it. This prevents packets from looping forever if there's ever a routing mistake that creates a cycle.",
+     analogy:"It's like giving a delivery driver a note that says 'if you haven't delivered this after 20 stops, throw it away and report back' — this stops the package from endlessly circling a broken delivery route forever.",
+     example:"Packet starts with TTL = 64\nRouter 1 forwards it -> TTL = 63\nRouter 2 forwards it -> TTL = 62\n... if it ever reaches TTL = 0, it's dropped\n(This exact mechanism is how the 'traceroute' tool maps out the path to a destination)"}
+  ]}
+};
+
+/* ============ STATE ============ */
+let activeTopic = "all";
+let searchTerm = "";
+let openCards = new Set(JSON.parse(localStorage.getItem('cs_open') || '[]'));
+let doneCards = new Set(JSON.parse(localStorage.getItem('cs_done') || '[]'));
+
+const listEl = document.getElementById('list');
+const emptyEl = document.getElementById('emptyState');
+
+function allItems(){
+  const out = [];
+  for (const topic of ['oop','dbms','cn']){
+    DATA[topic].data.forEach((item, idx) => out.push({...item, topic, id: topic+'-'+idx}));
+  }
+  return out;
+}
+const ITEMS = allItems();
+
+function updateCounts(){
+  document.getElementById('count-all').textContent = ITEMS.length;
+  document.getElementById('count-oop').textContent = ITEMS.filter(i=>i.topic==='oop').length;
+  document.getElementById('count-dbms').textContent = ITEMS.filter(i=>i.topic==='dbms').length;
+  document.getElementById('count-cn').textContent = ITEMS.filter(i=>i.topic==='cn').length;
+}
+
+function render(){
+  const term = searchTerm.trim().toLowerCase();
+  let items = ITEMS.filter(i => activeTopic === 'all' || i.topic === activeTopic);
+  if (term){
+    items = items.filter(i =>
+      i.q.toLowerCase().includes(term) ||
+      i.explain.toLowerCase().includes(term)
+    );
+  }
+
+  listEl.innerHTML = '';
+  emptyEl.style.display = items.length ? 'none' : 'block';
+
+  let lastTopic = null;
+  items.forEach((item) => {
+    if (activeTopic === 'all' && item.topic !== lastTopic){
+      lastTopic = item.topic;
+      const label = document.createElement('div');
+      label.className = 'section-label';
+      label.textContent = DATA[item.topic].label;
+      listEl.appendChild(label);
+    }
+
+    const isOpen = openCards.has(item.id);
+    const isDone = doneCards.has(item.id);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.open = isOpen;
+
+    card.innerHTML = `
+      <div class="card-head" data-id="${item.id}">
+        <div class="qnum ${item.topic}">${DATA[item.topic].short.slice(0,2)}</div>
+        <div class="qtext">${escapeHtml(item.q)}</div>
+        <div class="chev">▾</div>
+      </div>
+      <div class="card-body" style="max-height:${isOpen ? '2000px' : '0'}">
+        <div class="card-body-inner">
+          <div class="block">
+            <div class="block-label">Plain-English explanation</div>
+            <div class="explain">${escapeHtml(item.explain)}</div>
+          </div>
+          <div class="block">
+            <div class="block-label">Think of it like…</div>
+            <div class="analogy">${escapeHtml(item.analogy)}</div>
+          </div>
+          <div class="block">
+            <div class="block-label">Example</div>
+            <div class="example">${escapeHtml(item.example)}</div>
+          </div>
+          <div class="block" style="display:flex; align-items:center; gap:8px; margin-top:14px;">
+            <div class="check" data-id="${item.id}" data-done="${isDone}">✓</div>
+            <span style="font-size:12.5px; color:var(--ink-soft);">Mark as reviewed</span>
+          </div>
+        </div>
+      </div>
+    `;
+    listEl.appendChild(card);
+  });
+
+  // wire up interactions
+  listEl.querySelectorAll('.card-head').forEach(head => {
+    head.addEventListener('click', () => {
+      const id = head.dataset.id;
+      const card = head.closest('.card');
+      const body = card.querySelector('.card-body');
+      if (openCards.has(id)){
+        openCards.delete(id);
+        card.dataset.open = 'false';
+        body.style.maxHeight = '0';
+      } else {
+        openCards.add(id);
+        card.dataset.open = 'true';
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+      localStorage.setItem('cs_open', JSON.stringify([...openCards]));
+    });
+  });
+  listEl.querySelectorAll('.check').forEach(chk => {
+    chk.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = chk.dataset.id;
+      if (doneCards.has(id)) doneCards.delete(id); else doneCards.add(id);
+      chk.dataset.done = doneCards.has(id);
+      localStorage.setItem('cs_done', JSON.stringify([...doneCards]));
+      updateProgress();
+    });
+  });
+
+  updateProgress();
+}
+
+function updateProgress(){
+  const total = ITEMS.length;
+  const done = ITEMS.filter(i => doneCards.has(i.id)).length;
+  document.getElementById('progressLabel').textContent = `${done} / ${total} reviewed`;
+  document.getElementById('progressFill').style.width = total ? (done/total*100)+'%' : '0%';
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ============ CONTROLS ============ */
+function setTopic(topic){
+  activeTopic = topic;
+  document.querySelectorAll('.tab').forEach(t => t.dataset.active = (t.dataset.topic === topic));
+  document.querySelectorAll('.bn-btn').forEach(t => t.dataset.active = (t.dataset.topic === topic));
+  render();
+}
+document.querySelectorAll('.tab, .bn-btn').forEach(btn => {
+  btn.addEventListener('click', () => setTopic(btn.dataset.topic));
+});
+document.getElementById('search').addEventListener('input', (e) => {
+  searchTerm = e.target.value;
+  render();
+});
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('cs_theme', isDark ? 'light' : 'dark');
+});
+(function initTheme(){
+  const saved = localStorage.getItem('cs_theme');
+  if (saved === 'dark') document.documentElement.setAttribute('data-theme','dark');
+})();
+
+updateCounts();
+render();
+</script>
+</body>
+</html>
